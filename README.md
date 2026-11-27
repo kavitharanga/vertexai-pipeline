@@ -87,8 +87,7 @@ pytest
 Versions are derived from git tags (`hatch-vcs`) -- there is no version
 string to hand-edit anywhere in the repo. See
 [`docs/usage_guide.md`](docs/usage_guide.md#example-b-cutting-a-release) for
-the full release workflow, and [`nexus/.pypirc.template`](nexus/.pypirc.template)
-for local Nexus publishing credentials.
+the full release workflow, including Nexus publishing.
 
 ## License
 

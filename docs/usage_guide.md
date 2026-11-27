@@ -190,10 +190,24 @@ configured on the `release` GitHub Environment.
 
 ### 5. (Manual / local alternative) publish by hand
 
-Only needed if you must publish outside CI (e.g. a hotfix from a laptop):
+Only needed if you must publish outside CI (e.g. a hotfix from a laptop).
+Create `~/.pypirc` (`chmod 600`) with your Nexus credentials, or leave
+`username`/`password` blank and export `TWINE_USERNAME`/`TWINE_PASSWORD`
+instead (preferred -- keeps credentials out of a file on disk):
+
+```ini
+# ~/.pypirc
+[distutils]
+index-servers =
+    nexus
+
+[nexus]
+repository = https://nexus.sfl.internal/repository/pypi-internal/
+username = <NEXUS_USERNAME>
+password = <NEXUS_PASSWORD_OR_TOKEN>
+```
 
 ```bash
-cp nexus/.pypirc.template ~/.pypirc   # fill in credentials, chmod 600
 pip install build twine
 python -m build                        # version comes from the current git tag
 twine check dist/*
