@@ -112,21 +112,25 @@ def submit_pipeline(
     return job
 
 
-def load_pipeline_func(reference: str) -> Callable[..., None]:
-    """Dynamically import a pipeline function from a ``"module.path:attribute"`` reference.
+def load_callable(reference: str) -> Callable[..., Any]:
+    """Dynamically import a callable from a ``"module.path:attribute"`` reference.
 
     Used by the ``sfl-pipeline`` CLI so pipelines can be compiled/submitted
     without writing a Python driver script, e.g.::
 
         sfl-pipeline compile --pipeline my_project.pipelines.churn:pipeline --output churn.yaml
 
+    Also used by :mod:`~sfl_vertex_pipelines.pipeline_builder.staged_pipeline` to
+    dynamically load each config-driven pipeline stage's entrypoint function
+    from a ``pipeline_config.yaml``.
+
     Args:
         reference: A string of the form ``"dotted.module.path:attribute_name"``.
 
     Returns:
-        The resolved attribute (expected to be a ``@dsl.pipeline``-decorated
-        function, or a zero-arg callable returning one, such as
-        ``BasePipeline.define`` bound to an instance).
+        The resolved attribute (expected to be a callable: a ``@dsl.pipeline``-
+        decorated function, a zero-arg callable returning one, or a plain stage
+        function for :class:`~sfl_vertex_pipelines.pipeline_builder.staged_pipeline.StageConfig`).
 
     Raises:
         ValueError: If ``reference`` is not in ``"module:attribute"`` form.
@@ -134,9 +138,7 @@ def load_pipeline_func(reference: str) -> Callable[..., None]:
         AttributeError: If the attribute does not exist on the module.
     """
     if ":" not in reference:
-        raise ValueError(
-            f"Pipeline reference '{reference}' must be in 'module.path:attribute' form"
-        )
+        raise ValueError(f"Reference '{reference}' must be in 'module.path:attribute' form")
     module_path, _, attr_name = reference.partition(":")
     module = importlib.import_module(module_path)
     return getattr(module, attr_name)  # type: ignore[no-any-return]

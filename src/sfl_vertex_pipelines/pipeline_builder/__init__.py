@@ -19,17 +19,33 @@ from sfl_vertex_pipelines.pipeline_builder.exceptions import (
 from sfl_vertex_pipelines.pipeline_builder.runner import (
     PipelineRunner,
     compile_pipeline,
-    load_pipeline_func,
+    load_callable,
     submit_pipeline,
+)
+from sfl_vertex_pipelines.pipeline_builder.staged_pipeline import (
+    BatchPipelineConfig,
+    ConfigDrivenBatchPipeline,
+    ConfigurationError,
+    ExecutionMode,
+    GenericBatchPipeline,
+    StageConfig,
+    load_batch_pipeline_config,
 )
 
 __all__ = [
     "BasePipeline",
+    "BatchPipelineConfig",
+    "ConfigDrivenBatchPipeline",
+    "ConfigurationError",
+    "ExecutionMode",
+    "GenericBatchPipeline",
     "PipelineBuilderError",
     "PipelineCompilationError",
     "PipelineRunner",
     "PipelineSubmissionError",
+    "StageConfig",
     "compile_pipeline",
-    "load_pipeline_func",
+    "load_batch_pipeline_config",
+    "load_callable",
     "submit_pipeline",
 ]

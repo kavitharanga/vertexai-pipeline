@@ -19,7 +19,7 @@ from sfl_vertex_pipelines.pipeline_builder.exceptions import (
 from sfl_vertex_pipelines.pipeline_builder.runner import (
     PipelineRunner,
     compile_pipeline,
-    load_pipeline_func,
+    load_callable,
     submit_pipeline,
 )
 from sfl_vertex_pipelines.utils.config_schemas import PipelineConfig
@@ -113,16 +113,16 @@ class TestSubmitPipeline:
 
 class TestLoadPipelineFunc:
     def test_loads_attribute_from_module(self) -> None:
-        func = load_pipeline_func("tests.pipeline_builder.test_runner:_dummy_pipeline")
+        func = load_callable("tests.pipeline_builder.test_runner:_dummy_pipeline")
         assert func is _dummy_pipeline
 
     def test_rejects_malformed_reference(self) -> None:
         with pytest.raises(ValueError, match=r"must be in 'module\.path:attribute' form"):
-            load_pipeline_func("not-a-valid-reference")
+            load_callable("not-a-valid-reference")
 
     def test_raises_for_missing_module(self) -> None:
         with pytest.raises(ImportError):
-            load_pipeline_func("this.module.does.not.exist:anything")
+            load_callable("this.module.does.not.exist:anything")
 
 
 class TestPipelineRunner:

@@ -8,14 +8,23 @@ builds, tests, and ships Vertex AI pipelines from Jupyter notebooks.
 - **`pipeline_builder`** - a `BasePipeline` class, reusable KFP v2 components
   (BigQuery extraction, dataset validation), and a compiler/submission runner,
   so pipeline code never re-implements Vertex AI boilerplate.
+- **`pipeline_builder.staged_pipeline`** - a config-driven, multi-stage batch
+  pipeline (`GenericBatchPipeline`/`ConfigDrivenBatchPipeline`): declare an
+  ordered list of stages (each a plain Python function) in a
+  `pipeline_config.yaml`, with per-stage `sequential` or `parallel`
+  (sharded fan-out) execution. Generalizes batch inference for both CV and
+  non-CV models -- the pipeline shape doesn't change, only what each stage's
+  function does.
 - **`notebook_wrapper`** - wraps a data scientist's `.ipynb` as a production
   pipeline component via Papermill, with a `sfl-pipeline` CLI to scaffold,
   dry-run, compile, and submit.
 - **`utils`** - GCS and BigQuery I/O helpers, structured JSON logging, Vertex
   AI Experiment tracking, and Pydantic config schemas.
 
-See [`docs/usage_guide.md`](docs/usage_guide.md) for a full walkthrough
-(wrapping a notebook into a pipeline, and cutting a release).
+See [`docs/usage_guide.md`](docs/usage_guide.md) for a full walkthrough:
+wrapping a notebook into a pipeline (Example A), cutting a release
+(Example B), and scaffolding a config-driven batch inference pipeline
+(Example C).
 
 ## Install (internal Nexus)
 

@@ -105,11 +105,101 @@ class TestRunNotebook:
         assert "Notebook execution failed" in result.output
 
 
+class TestInitBatchPipeline:
+    def test_scaffolds_sequential_and_parallel_stages(
+        self, runner: CliRunner, tmp_path: Path
+    ) -> None:
+        result = runner.invoke(
+            cli,
+            [
+                "init-batch-pipeline",
+                "--stages",
+                "preprocessing:sequential,inference:parallel:20,postprocessing:sequential",
+                "--output-dir",
+                str(tmp_path),
+                "--pipeline-name",
+                "churn-batch-inference",
+            ],
+        )
+
+        assert result.exit_code == 0, result.output
+        assert (tmp_path / "scripts" / "__init__.py").exists()
+        assert (tmp_path / "scripts" / "preprocessing.py").exists()
+        assert (tmp_path / "scripts" / "inference.py").exists()
+        assert (tmp_path / "scripts" / "postprocessing.py").exists()
+        assert (tmp_path / "main.py").exists()
+        assert (tmp_path / "requirements.txt").exists()
+
+        inference_stub = (tmp_path / "scripts" / "inference.py").read_text(encoding="utf-8")
+        assert "def inference(input_uri: str, output_prefix: str) -> str:" in inference_stub
+        assert "raise NotImplementedError" in inference_stub
+        assert "from __future__ import annotations" not in inference_stub.splitlines()
+
+        config_text = (tmp_path / "pipeline_config.yaml").read_text(encoding="utf-8")
+        assert "TODO_SET_PROJECT_ID" in config_text
+        assert "shard_count: 20" in config_text
+        assert "churn-batch-inference" in config_text
+
+    def test_rejects_malformed_stage_spec(self, runner: CliRunner, tmp_path: Path) -> None:
+        result = runner.invoke(
+            cli,
+            ["init-batch-pipeline", "--stages", "bad_spec", "--output-dir", str(tmp_path)],
+        )
+        assert result.exit_code != 0
+
+    def test_requires_shard_count_for_parallel(self, runner: CliRunner, tmp_path: Path) -> None:
+        result = runner.invoke(
+            cli,
+            [
+                "init-batch-pipeline",
+                "--stages",
+                "inference:parallel",
+                "--output-dir",
+                str(tmp_path),
+            ],
+        )
+        assert result.exit_code != 0
+        assert "shard_count" in result.output
+
+    def test_generated_pipeline_config_loads_once_filled_in(
+        self, runner: CliRunner, tmp_path: Path
+    ) -> None:
+        runner.invoke(
+            cli,
+            [
+                "init-batch-pipeline",
+                "--stages",
+                "preprocessing:sequential",
+                "--output-dir",
+                str(tmp_path),
+            ],
+        )
+        config_path = tmp_path / "pipeline_config.yaml"
+        filled_in = (
+            config_path.read_text(encoding="utf-8")
+            .replace("TODO_SET_PROJECT_ID", "my-test-project")
+            .replace(
+                "TODO_SET_PIPELINE_ROOT  # gs://your-bucket/pipeline-root",
+                "gs://my-bucket/pipeline-root",
+            )
+            .replace("TODO_SET_INPUT_URI", "gs://my-bucket/raw-input")
+        )
+        filled_in = "\n".join(
+            line for line in filled_in.splitlines() if "TODO_SET_SERVICE_ACCOUNT" not in line
+        )
+        config_path.write_text(filled_in, encoding="utf-8")
+
+        from sfl_vertex_pipelines.pipeline_builder.staged_pipeline import load_batch_pipeline_config
+
+        config = load_batch_pipeline_config(config_path)
+        assert config.pipeline.project_id == "my-test-project"
+
+
 class TestCompileCmd:
     def test_compiles_loaded_pipeline(self, runner: CliRunner, mocker: MockerFixture) -> None:
         pipeline_func = object()
         mocker.patch(
-            "sfl_vertex_pipelines.notebook_wrapper.cli.load_pipeline_func",
+            "sfl_vertex_pipelines.notebook_wrapper.cli.load_callable",
             return_value=pipeline_func,
         )
         compile_mock = mocker.patch(
