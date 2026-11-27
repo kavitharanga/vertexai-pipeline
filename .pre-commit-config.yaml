@@ -24,20 +24,6 @@ repos:
       - id: ruff-format
         name: ruff (format)
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.11.2
-    hooks:
-      - id: mypy
-        name: mypy (static type check)
-        additional_dependencies:
-          - pydantic>=2.6.0
-          - pydantic-settings>=2.2.0
-          - pandas-stubs
-          - types-PyYAML
-        args: ["--config-file=pyproject.toml"]
-        files: ^src/
-        pass_filenames: false
-
   - repo: https://github.com/commitizen-tools/commitizen
     rev: v3.29.1
     hooks:
@@ -45,8 +31,22 @@ repos:
         name: conventional commit message check
         stages: [commit-msg]
 
+  # mypy runs via `language: system` (the activated environment's own mypy,
+  # installed by `pip install -e ".[dev]"`) rather than the mirrors-mypy repo.
+  # This project depends on many heavy, loosely-typed third-party packages
+  # (kfp, google-cloud-*, click, papermill, nbconvert); mirrors-mypy runs in
+  # its own hermetic venv that only sees whatever is listed under
+  # `additional_dependencies`, so it reports a completely different (and
+  # much noisier) set of errors than a normal `mypy` run against the real
+  # dev environment -- the same environment CI type-checks against.
   - repo: local
     hooks:
+      - id: mypy
+        name: mypy (static type check)
+        entry: mypy
+        language: system
+        files: ^src/
+        pass_filenames: false
       - id: pytest
         name: pytest (unit tests)
         entry: pytest

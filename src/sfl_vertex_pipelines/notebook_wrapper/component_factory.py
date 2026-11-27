@@ -117,7 +117,7 @@ def _execute_notebook_impl(
 
     scraps = sb.read_notebook(str(local_output_path)).scraps.data_dict
     for key, value in scraps.items():
-        if isinstance(value, (int, float)):
+        if isinstance(value, int | float):
             output_parameters.log_metric(key, float(value))
 
 
