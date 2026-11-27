@@ -1,7 +1,7 @@
 # sfl-vertex-pipelines
 
 Internal MLOps framework that standardizes how the SFL Data Science team
-builds, tests, and ships Vertex AI pipelines from Jupyter notebooks.
+builds, tests, and ships Vertex AI pipelines.
 
 ## What this gives you
 
@@ -15,16 +15,12 @@ builds, tests, and ships Vertex AI pipelines from Jupyter notebooks.
   (sharded fan-out) execution. Generalizes batch inference for both CV and
   non-CV models -- the pipeline shape doesn't change, only what each stage's
   function does.
-- **`notebook_wrapper`** - wraps a data scientist's `.ipynb` as a production
-  pipeline component via Papermill, with a `sfl-pipeline` CLI to scaffold,
-  dry-run, compile, and submit.
 - **`utils`** - GCS and BigQuery I/O helpers, structured JSON logging, Vertex
   AI Experiment tracking, and Pydantic config schemas.
 
 See [`docs/usage_guide.md`](docs/usage_guide.md) for a full walkthrough:
-wrapping a notebook into a pipeline (Example A), cutting a release
-(Example B), and scaffolding a config-driven batch inference pipeline
-(Example C).
+scaffolding a config-driven batch inference pipeline (Example A) and cutting
+a release (Example B).
 
 ## Install (internal Nexus)
 
@@ -34,44 +30,26 @@ pip install sfl-vertex-pipelines --index-url https://nexus.sfl.internal/reposito
 
 ## Quickstart
 
-```python
-from kfp import dsl
-
-from sfl_vertex_pipelines.notebook_wrapper import create_notebook_component
-from sfl_vertex_pipelines.pipeline_builder import BasePipeline
-from sfl_vertex_pipelines.utils import PipelineConfig
-
-train_component = create_notebook_component(
-    "train-churn-model",
-    packages_to_install=["scikit-learn==1.5.0"],
-)
-
-
-class ChurnTrainingPipeline(BasePipeline):
-    def define(self):
-        @dsl.pipeline(name=self.config.pipeline_name)
-        def pipeline(notebook_uri: str, parameters_json: str) -> None:
-            train_component(
-                notebook_gcs_uri=notebook_uri,
-                parameters_json=parameters_json,
-                kernel_name="python3",
-            )
-
-        return pipeline
-
-
-config = PipelineConfig(
-    project_id="my-gcp-project",
-    pipeline_root="gs://my-bucket/pipeline-root",
-    pipeline_name="churn-training",
-)
-job = ChurnTrainingPipeline(config).run(
-    parameter_values={
-        "notebook_uri": "gs://my-bucket/notebooks/train_churn_model.ipynb",
-        "parameters_json": '{"learning_rate": 0.01, "n_estimators": 200}',
-    }
-)
+```bash
+sfl-pipeline init-batch-pipeline \
+  --stages preprocessing:sequential,inference:parallel:20,postprocessing:sequential \
+  --pipeline-name churn-batch-inference
 ```
+
+Generates `scripts/*.py` stage stubs, a `pipeline_config.yaml`, `main.py`,
+and `requirements.txt` in the current directory. Fill in each stage function
+and the YAML's `TODO_`-prefixed values, then:
+
+```python
+from sfl_vertex_pipelines.pipeline_builder.staged_pipeline import ConfigDrivenBatchPipeline
+
+pipeline = ConfigDrivenBatchPipeline.from_yaml("pipeline_config.yaml")
+job = pipeline.run(parameter_values=pipeline.default_parameter_values())
+print(job.resource_name)
+```
+
+See [`docs/usage_guide.md`](docs/usage_guide.md) for the full walkthrough,
+including the stage contract, parallel fan-out, and the config schema.
 
 ## Development
 

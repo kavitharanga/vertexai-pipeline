@@ -34,7 +34,7 @@ repos:
   # mypy runs via `language: system` (the activated environment's own mypy,
   # installed by `pip install -e ".[dev]"`) rather than the mirrors-mypy repo.
   # This project depends on many heavy, loosely-typed third-party packages
-  # (kfp, google-cloud-*, click, papermill, nbconvert); mirrors-mypy runs in
+  # (kfp, google-cloud-*, click); mirrors-mypy runs in
   # its own hermetic venv that only sees whatever is listed under
   # `additional_dependencies`, so it reports a completely different (and
   # much noisier) set of errors than a normal `mypy` run against the real

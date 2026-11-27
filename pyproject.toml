@@ -34,11 +34,6 @@ dependencies = [
     "pyarrow>=15.0.0",
     "pydantic>=2.6.0",
     "pydantic-settings>=2.2.0",
-    "papermill>=2.5.0",
-    "nbconvert>=7.16.0",
-    "nbformat>=5.10.0",
-    "scrapbook>=0.5.0",
-    "ipykernel>=6.29.0",
     "click>=8.1.0",
     "python-json-logger>=3.1.0",
     "PyYAML>=6.0.1",
@@ -71,7 +66,7 @@ Repository = "https://git.sfl.internal/data-science-platform/sfl-vertexai-pipeli
 Changelog = "https://git.sfl.internal/data-science-platform/sfl-vertexai-pipeline/blob/main/CHANGELOG.md"
 
 [project.scripts]
-sfl-pipeline = "sfl_vertex_pipelines.notebook_wrapper.cli:cli"
+sfl-pipeline = "sfl_vertex_pipelines.cli:cli"
 
 [tool.hatch.version]
 source = "vcs"
@@ -162,12 +157,8 @@ ignore_missing_imports = false
 [[tool.mypy.overrides]]
 module = [
     "kfp.*",
-    "papermill.*",
-    "nbconvert.*",
-    "nbformat.*",
     "google.cloud.*",
     "pythonjsonlogger.*",
-    "scrapbook.*",
 ]
 ignore_missing_imports = true
 
